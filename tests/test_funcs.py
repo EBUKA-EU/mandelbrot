@@ -4,6 +4,7 @@ import pytest
 
 from funcs import (
     calculate_zoom_bounds,
+    compute_row_colors,
     escape_iterations,
     escape_to_color,
     next_z,
@@ -82,6 +83,12 @@ def test_zoom_scales_the_view_around_the_centre(zoom_factor, expected):
 def test_zoom_rejects_non_positive_factor(zoom_factor):
     with pytest.raises(ValueError):
         calculate_zoom_bounds(0, *VIEW, zoom_factor=zoom_factor)
+
+
+def test_compute_row_colors():
+    # The middle row covers c = -2, 0 and 2. Only c = 2 escapes, on iteration 2
+    colors = compute_row_colors(1, 3, 3, 10, (-2.0, 2.0, -2.0, 2.0))
+    assert colors == ["#000000", "#000000", escape_to_color(2, 10)]
 
 
 class FakeRoot:

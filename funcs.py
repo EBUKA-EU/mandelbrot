@@ -104,32 +104,26 @@ def escape_to_color(escape, max_iter):
 
     return hex_color
 
-def render_mandelbrot_rows(image,width,height,max_iter, bounds):
+def compute_row_colors(y, width, height, max_iter, bounds):
     """
-    Render a Mandelbrot image using the supplied viewing boundaries.
+    Calculate the colour of every pixel in one image row.
 
     Args:
-        image (tk.PhotoImage): Image to populate.
-        width (int): Image width.
-        height (int): Image height.
+        y (int): Row to calculate, counted from the top.
+        width (int): Image width in pixels.
+        height (int): Image height in pixels.
         max_iter (int): Maximum Mandelbrot iterations.
-        bounds (tuple): Current real and imaginary viewing boundaries.
+        bounds (tuple): Complex-plane boundaries of the view.
+
+    Returns:
+        list[str]: Tkinter-compatible hexadecimal colours, left to right.
     """
-    for y in range(height):
-        row_colors = []
-        for x in range(width):
-            # Convert this pixel into a complex number
-            c = pixel_to_complex(x, y, width, height, *bounds)
-
-            escape = escape_iterations(c, max_iter)
-            color = escape_to_color(escape, max_iter)
-            
-            row_colors.append(color)
-        # Join row colors into a Tk-compatible row string
-        row_data = "{" + " ".join(row_colors) + "}"
-
-        # Write the entire row to image
-        image.put(row_data, to=(0, y))
+    row_colors = []
+    for x in range(width):
+        c = pixel_to_complex(x, y, width, height, *bounds)
+        escape = escape_iterations(c, max_iter)
+        row_colors.append(escape_to_color(escape, max_iter))
+    return row_colors
 
 def calculate_zoom_bounds(center, real_min, real_max, imag_min, imag_max, zoom_factor):
     """
@@ -200,8 +194,6 @@ def render_mandelbrot_batches(
     # Store the current render ID
     my_render_id = root.render_id
 
-    #image.put("black", to=(0,0, width, height))
-
     current_row = 0
 
     def render_next_batch():
@@ -216,15 +208,7 @@ def render_mandelbrot_batches(
 
         # Loop from current_row to the end of this batch.
         for y in range(current_row, end_row):
-            row_colors = []
-
-            for x in range(width):
-                c = pixel_to_complex(x, y, width, height, *bounds)
-                escape = escape_iterations(c,max_iter)
-                color = escape_to_color(escape,max_iter)
-
-                row_colors.append(color)
-
+            row_colors = compute_row_colors(y, width, height, max_iter, bounds)
             image.put("{" + " ".join(row_colors) + "}", to=(0, y))
             row_bounds[y] = bounds
 

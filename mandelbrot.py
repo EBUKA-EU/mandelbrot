@@ -102,7 +102,6 @@ def draw_mandelbrot():
         bounds = initial_bounds
 
         # Redraw the mandelbrot image
-        # render_mandelbrot_rows(image, width, height, max_iter, bounds)
         render_mandelbrot_batches(
             root, image, width, height, max_iter, bounds, row_bounds
         )
