@@ -121,3 +121,7 @@ The window tests are skipped when no display is available. To include them on a 
 - Raise the iteration limit automatically with zoom depth
 - Add a colour palette with more contrast outside the set
 - Run the tests automatically with GitHub Actions
+
+## License
+
+Released under the [MIT License](LICENSE).
