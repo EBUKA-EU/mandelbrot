@@ -108,3 +108,12 @@ def test_clicks_in_the_corners_are_inside_the_image(run_app):
         assert centre(views[-1]) == point(SIZE - 1, SIZE - 1, INITIAL_VIEW)
 
     run_app(script)
+
+
+def test_window_fits_its_contents(run_app):
+    def script(canvas, reset, _views):
+        window = canvas.winfo_toplevel()
+        assert window.winfo_width() == SIZE
+        assert window.winfo_height() == SIZE + reset.winfo_height()
+
+    run_app(script)

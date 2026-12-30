@@ -1,3 +1,6 @@
+import numpy as np
+
+
 def next_z(z, c):
     """Computes the next value in the Mandelbrot iteration sequence.
 
@@ -106,7 +109,10 @@ def escape_to_color(escape, max_iter):
 
 def compute_row_colors(y, width, height, max_iter, bounds):
     """
-    Calculate the colour of every pixel in one image row.
+    Calculate the colour of every pixel in one image row, in pure Python.
+
+    The app uses the faster compute_escape_counts. This version is kept as
+    the reference for the tests and the benchmark.
 
     Args:
         y (int): Row to calculate, counted from the top.
@@ -124,6 +130,84 @@ def compute_row_colors(y, width, height, max_iter, bounds):
         escape = escape_iterations(c, max_iter)
         row_colors.append(escape_to_color(escape, max_iter))
     return row_colors
+
+
+def compute_escape_counts(y_start, y_end, width, height, max_iter, bounds):
+    """
+    Calculate escape times for a block of image rows using NumPy.
+
+    Gives the same results as calling escape_iterations for each pixel, but
+    advances all pixels together and drops each one once it has escaped.
+
+    Args:
+        y_start (int): First row to calculate, counted from the top.
+        y_end (int): Row to stop before.
+        width (int): Image width in pixels.
+        height (int): Image height in pixels.
+        max_iter (int): Maximum Mandelbrot iterations.
+        bounds (tuple): Complex-plane boundaries of the view.
+
+    Returns:
+        np.ndarray: Integer array of shape (y_end - y_start, width) holding
+        escape times, with 0 for points that did not escape.
+    """
+    if type(max_iter) is not int or max_iter <= 0:
+        raise ValueError("Iteration count must be a positive integer")
+
+    # Map pixels to the complex plane, as pixel_to_complex does
+    real_min, real_max, imag_min, imag_max = bounds
+    x = np.arange(width)
+    y = np.arange(y_start, y_end)
+    real = real_min + (x / (width - 1)) * (real_max - real_min)
+    imag = imag_max - (y / (height - 1)) * (imag_max - imag_min)
+
+    # One flat entry per pixel. Real and imaginary parts are kept separate
+    # because this avoids the square root needed by abs(z)
+    c_real = np.tile(real, y.size)
+    c_imag = np.repeat(imag, width)
+    z_real = np.zeros_like(c_real)
+    z_imag = np.zeros_like(c_imag)
+
+    counts = np.zeros(c_real.size, dtype=int)
+    active = np.arange(c_real.size)  # Positions of pixels still iterating
+
+    for i in range(1, max_iter + 1):
+        # (a + bi)**2 = (a**2 - b**2) + 2abi
+        z_real, z_imag = (
+            z_real * z_real - z_imag * z_imag + c_real,
+            2 * z_real * z_imag + c_imag,
+        )
+
+        # |z| > 2 is the same as |z|**2 > 4
+        escaped = z_real * z_real + z_imag * z_imag > 4
+        if escaped.any():
+            counts[active[escaped]] = i
+
+            remaining = ~escaped
+            active = active[remaining]
+            if active.size == 0:
+                break
+            z_real, z_imag = z_real[remaining], z_imag[remaining]
+            c_real, c_imag = c_real[remaining], c_imag[remaining]
+
+    return counts.reshape(y.size, width)
+
+
+def build_palette(max_iter):
+    """
+    List the colour for every escape time from compute_escape_counts.
+
+    Args:
+        max_iter (int): Maximum number of iterations.
+
+    Returns:
+        list[str]: Hexadecimal colours indexed by escape time. Index 0 is
+        the colour of points that did not escape.
+    """
+    return [escape_to_color(None, max_iter)] + [
+        escape_to_color(escape, max_iter) for escape in range(1, max_iter + 1)
+    ]
+
 
 def calculate_zoom_bounds(center, real_min, real_max, imag_min, imag_max, zoom_factor):
     """
@@ -194,6 +278,7 @@ def render_mandelbrot_batches(
     # Store the current render ID
     my_render_id = root.render_id
 
+    palette = build_palette(max_iter)
     current_row = 0
 
     def render_next_batch():
@@ -206,9 +291,13 @@ def render_mandelbrot_batches(
         # Determine which row this batch should end at
         end_row = min(current_row + batch_size, height)
 
-        # Loop from current_row to the end of this batch.
-        for y in range(current_row, end_row):
-            row_colors = compute_row_colors(y, width, height, max_iter, bounds)
+        counts = compute_escape_counts(
+            current_row, end_row, width, height, max_iter, bounds
+        )
+
+        # Draw each row of this batch
+        for y, row_counts in enumerate(counts.tolist(), start=current_row):
+            row_colors = [palette[count] for count in row_counts]
             image.put("{" + " ".join(row_colors) + "}", to=(0, y))
             row_bounds[y] = bounds
 

@@ -19,7 +19,6 @@ def draw_mandelbrot():
 
     root = tk.Tk()
     root.title("Mandelbrot Explorer")
-    root.geometry("1000x1000")
     root.render_id = 0
     
     # Create a PhotoImage matching the canvas dimensions

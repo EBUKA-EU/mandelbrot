@@ -3,7 +3,9 @@
 import pytest
 
 from funcs import (
+    build_palette,
     calculate_zoom_bounds,
+    compute_escape_counts,
     compute_row_colors,
     escape_iterations,
     escape_to_color,
@@ -89,6 +91,49 @@ def test_compute_row_colors():
     # The middle row covers c = -2, 0 and 2. Only c = 2 escapes, on iteration 2
     colors = compute_row_colors(1, 3, 3, 10, (-2.0, 2.0, -2.0, 2.0))
     assert colors == ["#000000", "#000000", escape_to_color(2, 10)]
+
+
+@pytest.mark.parametrize(
+    "bounds, max_iter",
+    [
+        (VIEW, 100),
+        ((-0.76, -0.74, 0.09, 0.11), 300),  # Detailed boundary region
+        ((-0.1, 0.1, -0.1, 0.1), 50),  # Nothing escapes
+        ((3.0, 4.0, 3.0, 4.0), 50),  # Everything escapes at once
+    ],
+)
+def test_numpy_escape_counts_match_pure_python(bounds, max_iter):
+    width, height = 60, 41
+    counts = compute_escape_counts(0, height, width, height, max_iter, bounds)
+    expected = [
+        [
+            escape_iterations(
+                pixel_to_complex(x, y, width, height, *bounds), max_iter
+            ) or 0
+            for x in range(width)
+        ]
+        for y in range(height)
+    ]
+    assert counts.tolist() == expected
+
+
+def test_escape_counts_for_some_rows_match_the_full_image():
+    full = compute_escape_counts(0, 9, 12, 9, 50, VIEW)
+    part = compute_escape_counts(3, 5, 12, 9, 50, VIEW)
+    assert part.tolist() == full[3:5].tolist()
+
+
+@pytest.mark.parametrize("max_iter", [0, -1, 10.0, "10", True])
+def test_escape_counts_reject_invalid_limit(max_iter):
+    with pytest.raises(ValueError):
+        compute_escape_counts(0, 3, 3, 3, max_iter, VIEW)
+
+
+def test_palette_is_indexed_by_escape_time():
+    palette = build_palette(100)
+    assert len(palette) == 101
+    assert palette[0] == "#000000"
+    assert (palette[1], palette[100]) == ("#fc0003", "#0000ff")
 
 
 class FakeRoot:
