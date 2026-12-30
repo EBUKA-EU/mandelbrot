@@ -13,6 +13,9 @@ def draw_mandelbrot():
     initial_bounds = (-2.0, 1.0, -1.5, 1.5)
     bounds = initial_bounds
 
+    # During a redraw, rows not yet reached still show an earlier view.
+    # Track what each row shows so clicks match what the user sees.
+    row_bounds = [initial_bounds] * height
 
     root = tk.Tk()
     root.title("Mandelbrot Explorer")
@@ -23,7 +26,11 @@ def draw_mandelbrot():
     image = tk.PhotoImage(width=width, height=height)
 
     # Create and pack a Canvas
-    canvas = tk.Canvas(root, width=width, height=height, background="white")
+    # No highlight border, so click coordinates always fall inside the image
+    canvas = tk.Canvas(
+        root, width=width, height=height, background="white",
+        highlightthickness=0
+    )
     canvas.pack()
  
     # Display the PhotoImage to the Canvas
@@ -31,7 +38,9 @@ def draw_mandelbrot():
     # Keep a reference to the image
     canvas.image = image
 
-    render_mandelbrot_batches(root,image,width,height,max_iter,bounds)
+    render_mandelbrot_batches(
+        root, image, width, height, max_iter, bounds, row_bounds
+    )
     
 
     def handle_click(event):
@@ -43,13 +52,17 @@ def draw_mandelbrot():
         """
         nonlocal bounds
 
-        # Convert the clicked pixel into complex number
-        center = pixel_to_complex(event.x, event.y, width, height, *bounds)
+        # Convert the clicked pixel using the view displayed at that row
+        center = pixel_to_complex(
+            event.x, event.y, width, height, *row_bounds[event.y]
+        )
 
         # Calculathe the xoom bounds around center
         bounds = calculate_zoom_bounds(center, *bounds, zoom_factor=2)
 
-        render_mandelbrot_batches(root,image,width,height,max_iter,bounds)
+        render_mandelbrot_batches(
+            root, image, width, height, max_iter, bounds, row_bounds
+        )
 
         print(f"Current bounds: {bounds}")
 
@@ -64,13 +77,17 @@ def draw_mandelbrot():
         """
         nonlocal bounds
 
-        # Convert the clicked corrdinates into complex number
-        center = pixel_to_complex(event.x, event.y, width, height, *bounds)
+        # Convert the clicked pixel using the view displayed at that row
+        center = pixel_to_complex(
+            event.x, event.y, width, height, *row_bounds[event.y]
+        )
 
         # Calculate new bounds using zoomfactor=0.5
         bounds = calculate_zoom_bounds(center, *bounds, zoom_factor=0.5)
 
-        render_mandelbrot_batches(root,image,width,height,max_iter,bounds)
+        render_mandelbrot_batches(
+            root, image, width, height, max_iter, bounds, row_bounds
+        )
 
     canvas.bind("<Button-3>", handle_right_click)
 
@@ -86,7 +103,9 @@ def draw_mandelbrot():
 
         # Redraw the mandelbrot image
         # render_mandelbrot_rows(image, width, height, max_iter, bounds)
-        render_mandelbrot_batches(root,image,width,height,max_iter,bounds)
+        render_mandelbrot_batches(
+            root, image, width, height, max_iter, bounds, row_bounds
+        )
 
     # Create a reset button
     reset_button = tk.Button(root, text="Reset View", command=reset_view)

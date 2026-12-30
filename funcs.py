@@ -171,7 +171,7 @@ def calculate_zoom_bounds(center, real_min, real_max, imag_min, imag_max, zoom_f
     return (new_real_min, new_real_max, new_imag_min, new_imag_max)
 
 def render_mandelbrot_batches(
-    root, image, width, height, max_iter, bounds, batch_size=5
+    root, image, width, height, max_iter, bounds, row_bounds, batch_size=5
 ):
     """
     Render Mandelbrot rows in batches, cancelling outdated renders.
@@ -185,6 +185,8 @@ def render_mandelbrot_batches(
         height (int): Image height in pixels.
         max_iter (int): Maximum Mandelbrot iterations.
         bounds (tuple): Current complex-plane boundaries.
+        row_bounds (list): Boundaries each image row was last drawn with.
+                           Updated in place as rows are drawn.
         batch_size (int): Number of rows to render per batch.
     """
     if type(batch_size) is not int or batch_size <= 0:
@@ -224,6 +226,7 @@ def render_mandelbrot_batches(
                 row_colors.append(color)
 
             image.put("{" + " ".join(row_colors) + "}", to=(0, y))
+            row_bounds[y] = bounds
 
         current_row = end_row
 
