@@ -63,8 +63,6 @@ def draw_mandelbrot():
             root, image, width, height, max_iter, bounds, row_bounds
         )
 
-        print(f"Current bounds: {bounds}")
-
     canvas.bind("<Button-1>", handle_click)
 
     def handle_right_click(event):

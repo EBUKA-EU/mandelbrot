@@ -28,7 +28,7 @@ The project implements the Mandelbrot set from first principles, without a fract
 
 ## Getting started
 
-You need Python 3 with Tkinter, and a graphical desktop. The project has been tested with Python 3.14, NumPy 2.6 and Tk 8.6 on Linux.
+You need Python 3 with Tkinter, and a graphical desktop. The app and its tests have been run on Windows and on Linux (Python 3.14, NumPy 2.6 and Tk 8.6).
 
 ```bash
 git clone https://github.com/EBUKA-EU/mandelbrot.git
@@ -48,8 +48,6 @@ If Python reports that `tkinter` is missing on Debian or Ubuntu, install it with
 | Left-click | Zoom in 2× on the clicked point |
 | Right-click | Zoom out 2× around the clicked point |
 | **Reset View** | Return to the initial view |
-
-Each left-click also prints the new view to the terminal as `(real_min, real_max, imag_min, imag_max)`.
 
 To change the image size, iteration limit or starting view, edit the values at the top of `draw_mandelbrot()` in [mandelbrot.py](mandelbrot.py).
 
@@ -116,7 +114,7 @@ The window tests are skipped when no display is available. To include them on a 
 - The iteration limit is fixed at 100, so fine detail is lost as you zoom in.
 - Very deep zooms become blocky as they reach the limits of 64-bit floating-point numbers. Near the centre of the initial view, this begins after about 45 zooms.
 - The window is about 830 pixels tall, so the reset button may be cut off on small laptop screens.
-- The app has not been tested on Windows or macOS. On macOS, older versions of Tk may not recognise right-click for zooming out.
+- The app has not been tested on macOS, where older versions of Tk may not recognise right-click for zooming out.
 
 ## Future improvements
 
