@@ -88,7 +88,7 @@ def escape_to_color(escape, max_iter):
         str: A Tkinter-compatible hexadecimal colour.
     """
     # Validate iteration count
-    if max_iter <= 0 or not isinstance(max_iter, int):
+    if type(max_iter) is not int or max_iter <= 0:
         raise ValueError("Iteration count must be a positive integer")
     
     if escape is None:

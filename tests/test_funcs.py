@@ -66,8 +66,8 @@ def test_escape_to_color(escape, expected):
     assert escape_to_color(escape, 100) == expected
 
 
-@pytest.mark.parametrize("max_iter", [0, -1])
-def test_escape_to_color_rejects_non_positive_limit(max_iter):
+@pytest.mark.parametrize("max_iter", [0, -1, 10.0, "10", None, True])
+def test_escape_to_color_rejects_invalid_limit(max_iter):
     with pytest.raises(ValueError):
         escape_to_color(1, max_iter)
 
