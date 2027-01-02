@@ -1,5 +1,7 @@
 # Mandelbrot Explorer
 
+[![CI](https://github.com/EBUKA-EU/mandelbrot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/EBUKA-EU/mandelbrot/actions/workflows/ci.yml)
+
 An interactive desktop viewer for the Mandelbrot set, built with Python, NumPy and Tkinter. Click to zoom into the fractal and the image redraws in about a second, without freezing the window.
 
 | Initial view | After five zooms (32×) |
@@ -28,7 +30,7 @@ The project implements the Mandelbrot set from first principles, without a fract
 
 ## Getting started
 
-You need Python 3 with Tkinter, and a graphical desktop. The app and its tests have been run on Windows and on Linux (Python 3.14, NumPy 2.6 and Tk 8.6).
+You need Python 3.12 or later with Tkinter, and a graphical desktop. The app and its tests have been run on Windows and on Linux (Python 3.14, NumPy 2.6 and Tk 8.6).
 
 ```bash
 git clone https://github.com/EBUKA-EU/mandelbrot.git
@@ -92,6 +94,8 @@ The tests cover:
 
 The window tests are skipped when no display is available. To include them on a Linux machine without one, install `xvfb` and run `xvfb-run -a python -m pytest`.
 
+GitHub Actions runs all the tests, including the window tests, on Python 3.12 and 3.14 for every push to `main` and every pull request.
+
 ## Project structure
 
 ```text
@@ -120,7 +124,6 @@ The window tests are skipped when no display is available. To include them on a 
 
 - Raise the iteration limit automatically with zoom depth
 - Add a colour palette with more contrast outside the set
-- Run the tests automatically with GitHub Actions
 
 ## License
 

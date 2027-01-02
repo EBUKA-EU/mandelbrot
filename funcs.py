@@ -234,7 +234,7 @@ def calculate_zoom_bounds(center, real_min, real_max, imag_min, imag_max, zoom_f
     imag_span = imag_max - imag_min
 
     # Divide each span by zoom_factor and by 2 
-    # to obatin the new half-width and half-height
+    # to obtain the new half-width and half-height
 
     half_real_span = (real_span / zoom_factor) / 2
     half_imag_span = (imag_span / zoom_factor) / 2

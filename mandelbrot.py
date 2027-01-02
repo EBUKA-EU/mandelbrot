@@ -56,7 +56,7 @@ def draw_mandelbrot():
             event.x, event.y, width, height, *row_bounds[event.y]
         )
 
-        # Calculathe the xoom bounds around center
+        # Calculate the zoom bounds around center
         bounds = calculate_zoom_bounds(center, *bounds, zoom_factor=2)
 
         render_mandelbrot_batches(

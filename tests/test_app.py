@@ -1,5 +1,6 @@
 """Tests of the real window. Skipped when no display is available."""
 
+import os
 import tkinter as tk
 
 import pytest
@@ -21,6 +22,9 @@ def run_app(monkeypatch):
     try:
         tk.Tk().destroy()
     except tk.TclError as error:
+        # GitHub Actions sets CI. Skipping there would hide that nothing was tested
+        if os.environ.get("CI"):
+            raise
         pytest.skip(f"no display available: {error}")
 
     views = []
